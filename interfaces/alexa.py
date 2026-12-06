@@ -1,5 +1,4 @@
-
-from ask_sdk_core.skill_builder import SkillBuilder
+﻿from ask_sdk_core.skill_builder import SkillBuilder
 from ask_sdk_core.dispatch_components import (
     AbstractRequestHandler,
     AbstractExceptionHandler
@@ -72,7 +71,14 @@ class QueryHandler(AbstractRequestHandler):
     def handle(self, handler_input):
         start = time.perf_counter()
 
-        intent = handler_input.request_envelope.request.intent
+        envelope = handler_input.request_envelope
+        session_id = (
+            envelope.session.session_id
+            if envelope.session and envelope.session.session_id
+            else "alexa-default"
+        )
+
+        intent = envelope.request.intent
         slot = intent.slots.get("query")
         query = slot.value if slot else None
 
@@ -89,7 +95,6 @@ class QueryHandler(AbstractRequestHandler):
 
         raw_history = attributes.get("history", [])
 
-        # Remove previous failed conversational exchanges.
         history = []
 
         for i in range(0, len(raw_history) - 1, 2):
@@ -112,9 +117,8 @@ class QueryHandler(AbstractRequestHandler):
         print("MEMORY HISTORY:", history)
         print("MEMORY TURNS:", len(history) // 2)
 
-        answer = reason(query, history)
+        answer = reason(query, history, session_id=session_id)
 
-        # Store only successful conversational exchanges.
         if answer and answer not in FAILED_RESPONSES:
             history.extend([
                 {"role": "user", "content": query},
