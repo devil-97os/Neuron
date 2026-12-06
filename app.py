@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 from flask_ask_sdk.skill_adapter import SkillAdapter
 from waitress import serve
 from interfaces.alexa import sb
+from core.awareness import awareness
 
 load_dotenv()
 
@@ -33,12 +34,19 @@ def health():
 
 
 if __name__ == "__main__":
+
     print("NEURON CORE ONLINE")
     print(f"Listening on port {PORT}")
 
-    serve(
-        app,
-        host="127.0.0.1",
-        port=PORT,
-        threads=4
-    )
+    awareness.start()
+
+    try:
+        serve(
+            app,
+            host="127.0.0.1",
+            port=PORT,
+            threads=4
+        )
+
+    finally:
+        awareness.stop()

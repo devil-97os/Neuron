@@ -8,7 +8,7 @@ from ask_sdk_core.utils import (
     is_request_type,
     is_intent_name
 )
-from core.brain import think
+from core.agent import reason
 from senses.system import get_system_status
 from html import escape
 import time
@@ -112,7 +112,7 @@ class QueryHandler(AbstractRequestHandler):
         print("MEMORY HISTORY:", history)
         print("MEMORY TURNS:", len(history) // 2)
 
-        answer = think(query, history)
+        answer = reason(query, history)
 
         # Store only successful conversational exchanges.
         if answer and answer not in FAILED_RESPONSES:

@@ -3,10 +3,22 @@ import psutil
 from datetime import datetime
 from core.tools import Tool, registry
 from core.world_state import world
+from core.awareness import awareness
 
 
 def get_world_state():
+    state = awareness.snapshot()
+
+    if state:
+        return state
+
     return world.observe()
+
+
+def get_recent_events():
+    return {
+        "events": awareness.recent_events()
+    }
 
 
 def get_current_time():
@@ -91,6 +103,14 @@ def register_system_tools():
             "get_capabilities",
             "Discover NEURON's currently available tools.",
             get_capabilities
+
+            (
+            "get_recent_events",
+            "Retrieve recently observed changes in the "
+            "environment, including charging, battery "
+            "and memory events.",
+            get_recent_events
+            ),
         )
     ]
 
