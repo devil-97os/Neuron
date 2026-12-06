@@ -1,6 +1,7 @@
 
 import psutil
 from datetime import datetime
+
 from core.tools import Tool, registry
 from core.world_state import world
 from core.awareness import awareness
@@ -22,9 +23,11 @@ def get_recent_events():
 
 
 def get_current_time():
+    now = datetime.now()
+
     return {
-        "datetime": datetime.now().isoformat(),
-        "day": datetime.now().strftime("%A")
+        "datetime": now.isoformat(),
+        "day": now.strftime("%A")
     }
 
 
@@ -61,7 +64,8 @@ def get_top_processes():
 
         except (
             psutil.NoSuchProcess,
-            psutil.AccessDenied
+            psutil.AccessDenied,
+            psutil.ZombieProcess
         ):
             continue
 
@@ -78,43 +82,39 @@ def get_capabilities():
 
 def register_system_tools():
 
-    definitions = [
-        (
-            "get_world_state",
+    definitions = {
+        "get_world_state": (
             "Observe the current computer and NEURON state.",
             get_world_state
         ),
-        (
-            "get_current_time",
+        "get_current_time": (
             "Retrieve the current local date and time.",
             get_current_time
         ),
-        (
-            "get_memory_usage",
+        "get_memory_usage": (
             "Inspect current computer RAM usage.",
             get_memory_usage
         ),
-        (
-            "get_top_processes",
+        "get_top_processes": (
             "Identify processes consuming the most RAM.",
             get_top_processes
         ),
-        (
-            "get_capabilities",
+        "get_capabilities": (
             "Discover NEURON's currently available tools.",
             get_capabilities
-
-            (
-            "get_recent_events",
-            "Retrieve recently observed changes in the "
-            "environment, including charging, battery "
-            "and memory events.",
+        ),
+        "get_recent_events": (
+            "Retrieve recently observed environmental changes, "
+            "including charging, battery and memory events.",
             get_recent_events
-            ),
         )
-    ]
+    }
 
-    for name, description, function in definitions:
+    for name, (description, function) in definitions.items():
+
+        if name in registry.tools:
+            continue
+
         registry.register(
             Tool(
                 name=name,
@@ -124,7 +124,8 @@ def register_system_tools():
                     "type": "object",
                     "properties": {},
                     "additionalProperties": False
-                }
+                },
+                permission="read"
             )
         )
 
@@ -135,9 +136,11 @@ if __name__ == "__main__":
     register_system_tools()
 
     for tool in registry.discover():
+
         print("\nTESTING:", tool["name"])
 
         print(json.dumps(
             registry.execute(tool["name"]),
-            indent=2
+            indent=2,
+            default=str
         ))
