@@ -1,9 +1,10 @@
-
+﻿
 import time
 import threading
 import copy
 
 from core.world_state import world
+from core.memory import memory
 
 
 class AwarenessEngine:
@@ -69,6 +70,16 @@ class AwarenessEngine:
         }
 
         self.events.append(event)
+
+        try:
+            memory.remember(
+                category="episodic",
+                content=description,
+                metadata={"event_type": event_type},
+                importance=0.8 if "warning" in event_type else 0.5
+            )
+        except Exception as e:
+            print("MEMORY ERROR:", repr(e), flush=True)
         self.events = self.events[-100:]
 
         print("EVENT:", description, flush=True)
@@ -148,3 +159,4 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         awareness.stop()
         print("AWARENESS ENGINE OFFLINE")
+
