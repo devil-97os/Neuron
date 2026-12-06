@@ -1,5 +1,4 @@
-
-import json
+﻿import json
 import os
 from pathlib import Path
 from datetime import datetime
@@ -28,7 +27,6 @@ VALID_INTENTS = {
 class EvolutionEngine:
 
     def load(self):
-
         if not LEARNING_FILE.exists():
             return []
 
@@ -37,7 +35,6 @@ class EvolutionEngine:
         )
 
     def save(self, records):
-
         temporary = LEARNING_FILE.with_suffix(".tmp")
 
         temporary.write_text(
@@ -48,7 +45,6 @@ class EvolutionEngine:
         os.replace(temporary, LEARNING_FILE)
 
     def learn(self, query, intent):
-
         query = query.strip()
 
         if intent not in VALID_INTENTS:
@@ -60,9 +56,7 @@ class EvolutionEngine:
         records = self.load()
 
         for record in records:
-
             if record["query"].casefold() == query.casefold():
-
                 return {
                     "success": False,
                     "reason": "Example already exists"
@@ -77,7 +71,6 @@ class EvolutionEngine:
         }
 
         records.append(record)
-
         self.save(records)
 
         return {
@@ -86,11 +79,9 @@ class EvolutionEngine:
         }
 
     def examples(self, include_pending=False):
-
         examples = {}
 
         for record in self.load():
-
             if (
                 record["status"] == "approved"
                 or (
@@ -98,7 +89,6 @@ class EvolutionEngine:
                     and record["status"] == "pending"
                 )
             ):
-
                 examples.setdefault(
                     record["intent"], []
                 ).append(record["query"])
@@ -106,22 +96,41 @@ class EvolutionEngine:
         return examples
 
     def approve(self):
-
         records = self.load()
         count = 0
 
         for record in records:
-
             if record["status"] == "pending":
                 record["status"] = "approved"
                 count += 1
 
         self.save(records)
+        return count
+
+    def approve_queries(self, queries):
+        target_set = {q.casefold().strip() for q in queries}
+        if not target_set:
+            return 0
+
+        records = self.load()
+        count = 0
+        now_iso = datetime.now().astimezone().isoformat()
+
+        for record in records:
+            if (
+                record["status"] == "pending"
+                and record["query"].casefold().strip() in target_set
+            ):
+                record["status"] = "approved"
+                record["approved_at"] = now_iso
+                count += 1
+
+        if count > 0:
+            self.save(records)
 
         return count
 
     def rollback(self):
-
         records = self.load()
 
         approved = [
@@ -136,11 +145,9 @@ class EvolutionEngine:
         latest["status"] = "disabled"
 
         self.save(records)
-
         return latest
 
     def statistics(self):
-
         records = self.load()
 
         return {
@@ -164,7 +171,6 @@ evolution = EvolutionEngine()
 
 
 if __name__ == "__main__":
-
     print("EVOLUTION ENGINE ONLINE")
     print(json.dumps(
         evolution.statistics(),

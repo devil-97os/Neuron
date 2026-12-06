@@ -1,9 +1,6 @@
-
-import time
-
-from sentence_transformers import SentenceTransformer
-
+﻿import time
 from copy import deepcopy
+from sentence_transformers import SentenceTransformer
 from core.evolution import evolution
 
 
@@ -116,14 +113,19 @@ INTENT_THRESHOLDS = {
     "capabilities": (0.58, 0.10)
 }
 
+
 class SemanticRouter:
 
-
-    def __init__(self, include_pending=False):
-
+    def __init__(
+        self,
+        include_pending=False,
+        candidate_examples=None,
+        model=None,
+        verbose=True
+    ):
         start = time.perf_counter()
 
-        self.model = SentenceTransformer(
+        self.model = model or SentenceTransformer(
             "sentence-transformers/all-MiniLM-L6-v2",
             device="cpu"
         )
@@ -138,13 +140,18 @@ class SemanticRouter:
         )
 
         for label, examples in learned.items():
-
             intents.setdefault(label, []).extend(examples)
 
+        if candidate_examples:
+            if isinstance(candidate_examples, dict):
+                for label, examples in candidate_examples.items():
+                    intents.setdefault(label, []).extend(examples)
+            else:
+                for item in candidate_examples:
+                    intents.setdefault(item["intent"], []).append(item["query"])
+
         for intent, examples in intents.items():
-
             for example in examples:
-
                 self.labels.append(intent)
                 self.examples.append(example)
 
@@ -155,18 +162,16 @@ class SemanticRouter:
             show_progress_bar=False
         )
 
-        print(
-            "SEMANTIC ENGINE ONLINE:",
-            round(time.perf_counter() - start, 2),
-            "seconds"
-        )
-
-        print("TOTAL INTENT EXAMPLES:", len(self.examples))
-        print("LEARNED INTENTS:", len(learned))
-
+        if verbose:
+            print(
+                "SEMANTIC ENGINE ONLINE:",
+                round(time.perf_counter() - start, 2),
+                "seconds"
+            )
+            print("TOTAL INTENT EXAMPLES:", len(self.examples))
+            print("LEARNED INTENTS:", len(learned))
 
     def classify(self, query):
-
         start = time.perf_counter()
 
         embedding = self.model.encode(
@@ -175,7 +180,6 @@ class SemanticRouter:
             convert_to_numpy=True,
             show_progress_bar=False
         )[0]
-
 
         scores = self.embeddings @ embedding
 
@@ -209,28 +213,22 @@ class SemanticRouter:
         ])
 
         if historical and power_related:
-
             excluded_intent = None
 
             if disconnect_action:
                 excluded_intent = "last_charge"
-
             elif connect_action:
                 excluded_intent = "last_disconnect"
 
             if excluded_intent:
-
                 for i, label in enumerate(self.labels):
-
                     if label == excluded_intent:
                         scores[i] = -1.0
 
         intent_scores = {}
 
         for label, score in zip(self.labels, scores):
-
             score = float(score)
-
             intent_scores[label] = max(
                 intent_scores.get(label, -1),
                 score
@@ -248,8 +246,6 @@ class SemanticRouter:
         minimum_score, minimum_margin = INTENT_THRESHOLDS.get(
             intent, (1.0, 1.0)
         )
-
-        q = query.lower().strip()
 
         historical_query = any(phrase in q for phrase in [
             "when did",
@@ -300,14 +296,10 @@ class SemanticRouter:
 
 
 if __name__ == "__main__":
-
     router = SemanticRouter()
 
     while True:
-
         query = input("\nYOU: ")
-
         if query.lower() == "exit":
             break
-
         print(router.classify(query))
