@@ -1,4 +1,7 @@
-﻿from ask_sdk_core.skill_builder import SkillBuilder
+﻿import re
+import time
+from html import escape
+from ask_sdk_core.skill_builder import SkillBuilder
 from ask_sdk_core.dispatch_components import (
     AbstractRequestHandler,
     AbstractExceptionHandler
@@ -9,8 +12,6 @@ from ask_sdk_core.utils import (
 )
 from core.agent import reason
 from senses.system import get_system_status
-from html import escape
-import time
 
 
 FAILED_RESPONSES = (
@@ -20,31 +21,64 @@ FAILED_RESPONSES = (
 )
 
 
+def _normalize_spoken_query(raw_query):
+    """Restore natural question/command phrasing when Alexa strips carrier words."""
+    q = " ".join((raw_query or "").strip().split())
+    if not q:
+        return ""
+
+    lower = q.lower()
+
+    # Strip leftover leading "to " if nested inside a carrier phrase
+    if lower.startswith("to "):
+        q = q[3:].strip()
+        lower = q.lower()
+
+    # Restore interrogatives stripped by carrier utterances
+    if lower.startswith(("much ", "many ", "hot ", "long ", "fast ", "old ", "does ", "do ")):
+        return f"How {q}"
+    if lower.startswith(("did i ", "was my ", "was the ", "is my next ")):
+        return f"When {q}"
+    if lower.startswith(("my laptop ", "my computer ", "my machine ", "electricity being ")):
+        return f"Is {q}"
+    if lower.startswith(("i connected ", "i running ", "i plugged ")):
+        return f"Am {q}"
+    if lower.startswith(("you capable ", "your abilities", "your capabilities")):
+        return f"What are {q}" if not lower.startswith("you ") else f"Are {q}"
+    if lower.startswith(("the sky ", "gravity ", "quantum ", "time ", "ai ", "water ")):
+        return f"Explain {q}"
+
+    return q
+
+
+def _clean_for_speech(text):
+    """Strip markdown/LaTeX artifacts so Alexa neural TTS reads cleanly."""
+    cleaned = re.sub(r"[`*_#$\\]+", " ", text or "")
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return cleaned or "I do not have a response for that."
+
+
 class LaunchHandler(AbstractRequestHandler):
 
     def can_handle(self, handler_input):
-        return is_request_type("LaunchRequest")(
-            handler_input
-        )
+        return is_request_type("LaunchRequest")(handler_input)
 
     def handle(self, handler_input):
         speech = (
             "NEURON online. Neural core initialized. "
-            "Awaiting your instructions."
+            "Ask me anything."
         )
 
         return handler_input.response_builder \
             .speak(speech) \
-            .ask("What would you like me to do?") \
+            .ask("What would you like to know?") \
             .response
 
 
 class StatusHandler(AbstractRequestHandler):
 
     def can_handle(self, handler_input):
-        return is_intent_name("SystemStatusIntent")(
-            handler_input
-        )
+        return is_intent_name("SystemStatusIntent")(handler_input)
 
     def handle(self, handler_input):
         s = get_system_status()
@@ -64,9 +98,7 @@ class StatusHandler(AbstractRequestHandler):
 class QueryHandler(AbstractRequestHandler):
 
     def can_handle(self, handler_input):
-        return is_intent_name("NeuronQueryIntent")(
-            handler_input
-        )
+        return is_intent_name("NeuronQueryIntent")(handler_input)
 
     def handle(self, handler_input):
         start = time.perf_counter()
@@ -80,7 +112,8 @@ class QueryHandler(AbstractRequestHandler):
 
         intent = envelope.request.intent
         slot = intent.slots.get("query")
-        query = slot.value if slot else None
+        raw_query = slot.value if slot else None
+        query = _normalize_spoken_query(raw_query)
 
         if not query:
             return handler_input.response_builder \
@@ -88,11 +121,9 @@ class QueryHandler(AbstractRequestHandler):
                 .ask("Please repeat your question.") \
                 .response
 
-        print("USER:", query)
+        print(f"USER (raw='{raw_query}' -> normalized='{query}'):")
 
-        attributes = handler_input.attributes_manager \
-            .session_attributes
-
+        attributes = handler_input.attributes_manager.session_attributes
         raw_history = attributes.get("history", [])
 
         history = []
@@ -104,18 +135,11 @@ class QueryHandler(AbstractRequestHandler):
             if (
                 user_message.get("role") == "user"
                 and assistant_message.get("role") == "assistant"
-                and assistant_message.get("content")
-                not in FAILED_RESPONSES
+                and assistant_message.get("content") not in FAILED_RESPONSES
             ):
-                history.extend([
-                    user_message,
-                    assistant_message
-                ])
+                history.extend([user_message, assistant_message])
 
         history = history[-8:]
-
-        print("MEMORY HISTORY:", history)
-        print("MEMORY TURNS:", len(history) // 2)
 
         answer = reason(query, history, session_id=session_id)
 
@@ -129,13 +153,14 @@ class QueryHandler(AbstractRequestHandler):
 
         attributes["history"] = history[-8:]
 
+        spoken_answer = _clean_for_speech(answer)
         elapsed = time.perf_counter() - start
 
-        print("NEURON:", answer)
+        print("NEURON:", spoken_answer)
         print(f"PROCESSING TIME: {elapsed:.2f}s")
 
         return handler_input.response_builder \
-            .speak(escape(answer)) \
+            .speak(escape(spoken_answer)) \
             .ask("Anything else?") \
             .response
 
@@ -159,15 +184,12 @@ class StopHandler(AbstractRequestHandler):
 class HelpHandler(AbstractRequestHandler):
 
     def can_handle(self, handler_input):
-        return is_intent_name("AMAZON.HelpIntent")(
-            handler_input
-        )
+        return is_intent_name("AMAZON.HelpIntent")(handler_input)
 
     def handle(self, handler_input):
         return handler_input.response_builder \
             .speak(
-                "I am NEURON. Say explain, process, "
-                "or tell me, followed by your request."
+                "I am NEURON. Ask me any general question, or ask about your laptop's status and memories."
             ) \
             .ask("What would you like to know?") \
             .response
@@ -176,26 +198,21 @@ class HelpHandler(AbstractRequestHandler):
 class FallbackHandler(AbstractRequestHandler):
 
     def can_handle(self, handler_input):
-        return is_intent_name("AMAZON.FallbackIntent")(
-            handler_input
-        )
+        return is_intent_name("AMAZON.FallbackIntent")(handler_input)
 
     def handle(self, handler_input):
         return handler_input.response_builder \
             .speak(
-                "I could not interpret that request. "
-                "Try starting with process."
+                "I did not quite catch that. Try asking a question or saying explain, followed by your topic."
             ) \
-            .ask("Please repeat your request.") \
+            .ask("What would you like to ask?") \
             .response
 
 
 class SessionEndedHandler(AbstractRequestHandler):
 
     def can_handle(self, handler_input):
-        return is_request_type("SessionEndedRequest")(
-            handler_input
-        )
+        return is_request_type("SessionEndedRequest")(handler_input)
 
     def handle(self, handler_input):
         print("NEURON SESSION ENDED")
@@ -209,7 +226,6 @@ class UnknownRequestHandler(AbstractRequestHandler):
 
     def handle(self, handler_input):
         request = handler_input.request_envelope.request
-
         print("UNHANDLED REQUEST TYPE:", type(request).__name__)
 
         return handler_input.response_builder \

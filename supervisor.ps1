@@ -4,6 +4,7 @@ Set-Location $root
 $python = "$root\.venv\Scripts\python.exe"
 $ngrok = (Get-Command ngrok -ErrorAction Stop).Source
 $ollama = (Get-Command ollama -ErrorAction Stop).Source
+$primaryModel = "qwen3-vl:4b-instruct-q4_K_M"
 
 New-Item -ItemType Directory -Path "$root\logs" -Force | Out-Null
 
@@ -20,7 +21,6 @@ function Test-Listening($port) {
 }
 
 function Get-BackendWorkers {
-    # Exclude the ~5 MB venv launcher stub by targeting processes actually holding port 8765 or using >15 MB RAM
     $procs = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
         $_.Name -eq "python.exe" -and $_.CommandLine -match "app\.py"
     })
@@ -28,11 +28,41 @@ function Get-BackendWorkers {
     return @($procs | Where-Object { $_.ParentProcessId -in $childIds -or $_.WorkingSetSize -gt 15MB })
 }
 
+function Ensure-ModelWarm($modelName) {
+    try {
+        $ps = Invoke-RestMethod -Uri "http://127.0.0.1:11434/api/ps" -Method Get -TimeoutSec 3 -ErrorAction Stop
+        $loaded = @($ps.models | Where-Object { $_.name -eq $modelName })
+        if ($loaded.Count -gt 0) {
+            return
+        }
+
+        Write-Log "Pre-warming $modelName into GPU VRAM"
+        $body = @{
+            model = $modelName
+            messages = @(@{ role = "user"; content = "Ready." })
+            stream = $false
+            keep_alive = -1
+        } | ConvertTo-Json -Depth 4
+
+        Invoke-RestMethod `
+            -Uri "http://127.0.0.1:11434/api/chat" `
+            -Method Post `
+            -Body $body `
+            -ContentType "application/json" `
+            -TimeoutSec 30 | Out-Null
+
+        Write-Log "VRAM pre-warm complete for $modelName"
+    }
+    catch {
+        Write-Log "Model pre-warm warning: $_"
+    }
+}
+
 Write-Log "NEURON Supervisor started"
 
 while ($true) {
     try {
-        # 1. Ensure Ollama is available
+        # 1. Ensure Ollama is available and primary model is resident in VRAM
         if (-not (Test-Listening 11434)) {
             Write-Log "Starting Ollama"
             Start-Process `
@@ -40,6 +70,10 @@ while ($true) {
                 -ArgumentList "serve" `
                 -WindowStyle Hidden
             Start-Sleep -Seconds 5
+        }
+
+        if (Test-Listening 11434) {
+            Ensure-ModelWarm $primaryModel
         }
 
         # 2. Ensure a single NEURON backend worker is running
