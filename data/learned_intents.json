@@ -1,0 +1,30 @@
+[
+  {
+    "query": "When did I remove my laptop power adapter?",
+    "intent": "last_disconnect",
+    "timestamp": "2026-12-06T19:38:19.945877+05:30",
+    "source": "explicit_user_feedback",
+    "status": "approved"
+  },
+  {
+    "query": "How much physical memory is still available?",
+    "intent": "ram_status",
+    "timestamp": "2026-12-06T20:35:17.900911+05:30",
+    "source": "explicit_user_feedback",
+    "status": "pending"
+  },
+  {
+    "query": "What are you capable of monitoring?",
+    "intent": "capabilities",
+    "timestamp": "2026-12-06T20:35:53.418733+05:30",
+    "source": "explicit_user_feedback",
+    "status": "pending"
+  },
+  {
+    "query": "When was my laptop last connected to electricity?",
+    "intent": "last_charge",
+    "timestamp": "2026-12-06T20:35:59.838039+05:30",
+    "source": "explicit_user_feedback",
+    "status": "pending"
+  }
+]

@@ -273,9 +273,16 @@ class SemanticRouter:
             minimum_score = 0.70
             minimum_margin = 0.05
 
+        duration_query = q.startswith((
+            "how long",
+            "for how long",
+            "what was the duration"
+        ))
+
         accepted = (
             intent != "general_knowledge"
             and not explanation_query
+            and not duration_query
             and confidence >= minimum_score
             and margin >= minimum_margin
         )

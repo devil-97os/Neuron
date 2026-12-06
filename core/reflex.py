@@ -3,7 +3,7 @@ import psutil
 
 from core.awareness import awareness
 from core.tools import registry
-
+from core.world_state import world
 
 def reflex(query):
     q = query.lower().strip()
@@ -66,6 +66,9 @@ def reflex(query):
         "gpu temperature", "graphics card", "vram"
     ]):
         state = awareness.snapshot()
+        if not state:
+            state = world.observe()
+
         gpu = state.get("gpu", {})
 
         if not gpu.get("available"):

@@ -1,0 +1,312 @@
+{
+  "summary": {
+    "total_tests": 30,
+    "correct": 30,
+    "accuracy": 100.0,
+    "average_latency_ms": 11.39,
+    "false_activations": 0,
+    "wrong_routes": 0
+  },
+  "results": [
+    {
+      "query": "Is my laptop receiving external power?",
+      "expected": "battery_status",
+      "correct": true,
+      "intent": "battery_status",
+      "best_candidate": "battery_status",
+      "similarity": 0.7223,
+      "margin": 0.1848,
+      "duration_ms": 12.52
+    },
+    {
+      "query": "Am I using battery power right now?",
+      "expected": "battery_status",
+      "correct": true,
+      "intent": "battery_status",
+      "best_candidate": "battery_status",
+      "similarity": 0.843,
+      "margin": 0.4548,
+      "duration_ms": 11.39
+    },
+    {
+      "query": "What percentage of power remains?",
+      "expected": "battery_status",
+      "correct": true,
+      "intent": "battery_status",
+      "best_candidate": "battery_status",
+      "similarity": 1.0,
+      "margin": 0.6422,
+      "duration_ms": 13.21
+    },
+    {
+      "query": "How much unused RAM do I have?",
+      "expected": "ram_status",
+      "correct": true,
+      "intent": "ram_status",
+      "best_candidate": "ram_status",
+      "similarity": 0.8372,
+      "margin": 0.156,
+      "duration_ms": 9.63
+    },
+    {
+      "query": "Tell me my current memory utilization",
+      "expected": "ram_status",
+      "correct": true,
+      "intent": "ram_status",
+      "best_candidate": "ram_status",
+      "similarity": 0.8359,
+      "margin": 0.1089,
+      "duration_ms": 12.71
+    },
+    {
+      "query": "What is the temperature of my video card?",
+      "expected": "gpu_status",
+      "correct": true,
+      "intent": "gpu_status",
+      "best_candidate": "gpu_status",
+      "similarity": 0.8373,
+      "margin": 0.4445,
+      "duration_ms": 11.93
+    },
+    {
+      "query": "How much graphics memory is occupied?",
+      "expected": "gpu_status",
+      "correct": true,
+      "intent": "gpu_status",
+      "best_candidate": "gpu_status",
+      "similarity": 1.0,
+      "margin": 0.2031,
+      "duration_ms": 10.24
+    },
+    {
+      "query": "At what time did I attach my laptop charger?",
+      "expected": "last_charge",
+      "correct": true,
+      "intent": "last_charge",
+      "best_candidate": "last_charge",
+      "similarity": 0.7448,
+      "margin": 0.1569,
+      "duration_ms": 11.47
+    },
+    {
+      "query": "When did I hook up my power adapter?",
+      "expected": "last_charge",
+      "correct": true,
+      "intent": "last_charge",
+      "best_candidate": "last_charge",
+      "similarity": 0.7708,
+      "margin": 0.341,
+      "duration_ms": 13.21
+    },
+    {
+      "query": "When did I last connect the charging cable?",
+      "expected": "last_charge",
+      "correct": true,
+      "intent": "last_charge",
+      "best_candidate": "last_charge",
+      "similarity": 0.8707,
+      "margin": 0.3733,
+      "duration_ms": 12.5
+    },
+    {
+      "query": "When did I take my laptop off mains power?",
+      "expected": "last_disconnect",
+      "correct": true,
+      "intent": "last_disconnect",
+      "best_candidate": "last_disconnect",
+      "similarity": 0.7345,
+      "margin": 0.0659,
+      "duration_ms": 11.68
+    },
+    {
+      "query": "When did I remove the charger?",
+      "expected": "last_disconnect",
+      "correct": true,
+      "intent": "last_disconnect",
+      "best_candidate": "last_disconnect",
+      "similarity": 0.8212,
+      "margin": 0.364,
+      "duration_ms": 10.74
+    },
+    {
+      "query": "What have you experienced lately?",
+      "expected": "recent_events",
+      "correct": true,
+      "intent": "recent_events",
+      "best_candidate": "recent_events",
+      "similarity": 0.6737,
+      "margin": 0.2875,
+      "duration_ms": 12.46
+    },
+    {
+      "query": "What changes have you detected?",
+      "expected": "recent_events",
+      "correct": true,
+      "intent": "recent_events",
+      "best_candidate": "recent_events",
+      "similarity": 0.8244,
+      "margin": 0.3948,
+      "duration_ms": 9.26
+    },
+    {
+      "query": "How many observations have you recorded?",
+      "expected": "memory_count",
+      "correct": true,
+      "intent": "memory_count",
+      "best_candidate": "memory_count",
+      "similarity": 1.0,
+      "margin": 0.595,
+      "duration_ms": 11.34
+    },
+    {
+      "query": "How many events have you saved so far?",
+      "expected": "memory_count",
+      "correct": true,
+      "intent": "memory_count",
+      "best_candidate": "memory_count",
+      "similarity": 0.7947,
+      "margin": 0.4521,
+      "duration_ms": 12.3
+    },
+    {
+      "query": "What operations can you perform?",
+      "expected": "capabilities",
+      "correct": true,
+      "intent": "capabilities",
+      "best_candidate": "capabilities",
+      "similarity": 1.0,
+      "margin": 0.6031,
+      "duration_ms": 10.16
+    },
+    {
+      "query": "What functions are available to you?",
+      "expected": "capabilities",
+      "correct": true,
+      "intent": "capabilities",
+      "best_candidate": "capabilities",
+      "similarity": 1.0,
+      "margin": 0.4715,
+      "duration_ms": 10.41
+    },
+    {
+      "query": "How does a lithium battery work?",
+      "expected": "unknown",
+      "correct": true,
+      "intent": "unknown",
+      "best_candidate": "general_knowledge",
+      "similarity": 0.866,
+      "margin": 0.363,
+      "duration_ms": 10.77
+    },
+    {
+      "query": "Why does my laptop disconnect from power?",
+      "expected": "unknown",
+      "correct": true,
+      "intent": "unknown",
+      "best_candidate": "last_disconnect",
+      "similarity": 0.6023,
+      "margin": 0.0652,
+      "duration_ms": 10.9
+    },
+    {
+      "query": "Write a poem about memories",
+      "expected": "unknown",
+      "correct": true,
+      "intent": "unknown",
+      "best_candidate": "general_knowledge",
+      "similarity": 0.9596,
+      "margin": 0.4148,
+      "duration_ms": 11.9
+    },
+    {
+      "query": "What is the difference between RAM and ROM?",
+      "expected": "unknown",
+      "correct": true,
+      "intent": "unknown",
+      "best_candidate": "general_knowledge",
+      "similarity": 0.5582,
+      "margin": 0.037,
+      "duration_ms": 11.18
+    },
+    {
+      "query": "How do I install a graphics driver?",
+      "expected": "unknown",
+      "correct": true,
+      "intent": "unknown",
+      "best_candidate": "general_knowledge",
+      "similarity": 0.4919,
+      "margin": 0.1025,
+      "duration_ms": 11.06
+    },
+    {
+      "query": "Explain quantum mechanics",
+      "expected": "unknown",
+      "correct": true,
+      "intent": "unknown",
+      "best_candidate": "general_knowledge",
+      "similarity": 0.9788,
+      "margin": 0.8215,
+      "duration_ms": 10.51
+    },
+    {
+      "query": "What is the meaning of life?",
+      "expected": "unknown",
+      "correct": true,
+      "intent": "unknown",
+      "best_candidate": "general_knowledge",
+      "similarity": 0.3065,
+      "margin": 0.0601,
+      "duration_ms": 12.1
+    },
+    {
+      "query": "When did electricity get discovered?",
+      "expected": "unknown",
+      "correct": true,
+      "intent": "unknown",
+      "best_candidate": "general_knowledge",
+      "similarity": 0.6313,
+      "margin": 0.0993,
+      "duration_ms": 10.89
+    },
+    {
+      "query": "When was the first laptop invented?",
+      "expected": "unknown",
+      "correct": true,
+      "intent": "unknown",
+      "best_candidate": "last_charge",
+      "similarity": 0.6265,
+      "margin": 0.1642,
+      "duration_ms": 10.73
+    },
+    {
+      "query": "Write a story about a charger",
+      "expected": "unknown",
+      "correct": true,
+      "intent": "unknown",
+      "best_candidate": "last_disconnect",
+      "similarity": 0.4742,
+      "margin": 0.0107,
+      "duration_ms": 10.45
+    },
+    {
+      "query": "How many memories can a human brain store?",
+      "expected": "unknown",
+      "correct": true,
+      "intent": "unknown",
+      "best_candidate": "memory_count",
+      "similarity": 0.7288,
+      "margin": 0.0826,
+      "duration_ms": 10.11
+    },
+    {
+      "query": "Why is my GPU overheating?",
+      "expected": "unknown",
+      "correct": true,
+      "intent": "unknown",
+      "best_candidate": "gpu_status",
+      "similarity": 0.8324,
+      "margin": 0.4592,
+      "duration_ms": 14.06
+    }
+  ]
+}

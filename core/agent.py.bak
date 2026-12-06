@@ -1,4 +1,4 @@
-
+﻿
 import json
 import time
 import requests
@@ -7,6 +7,7 @@ from core.brain import OLLAMA_URL, MODEL
 from core.tools import registry
 from actions.system_tools import register_system_tools
 from core.reflex import reflex
+from core.recall import recall_experience
 
 
 register_system_tools()
@@ -84,6 +85,12 @@ def call_model(messages, tools=None, timeout=3):
 def reason(query, history=None):
 
     start = time.perf_counter()
+    recalled = recall_experience(query)
+
+    if recalled is not None:
+        print("LONG TERM MEMORY ACTIVATED:", query, flush=True)
+        return recalled
+
     direct_answer = reflex(query)
 
     if direct_answer is not None:
@@ -212,3 +219,4 @@ if __name__ == "__main__":
             ])
 
         history = history[-8:]
+

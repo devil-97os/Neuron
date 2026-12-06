@@ -1,9 +1,10 @@
-
+﻿
 import threading
 
 from core.reflex import reflex
 from core.recall import recall_experience
 from core.semantic import SemanticRouter
+from core.experience import experience
 
 
 ROUTES = {
@@ -73,6 +74,11 @@ class CognitiveRouter:
             flush=True
         )
 
+        try:
+            experience.record(query, result)
+        except Exception as e:
+            print("EXPERIENCE ERROR:", repr(e), flush=True)
+
         intent = result["intent"]
 
         if intent not in ROUTES:
@@ -87,6 +93,10 @@ router = CognitiveRouter()
 
 
 if __name__ == "__main__":
+
+    from actions.system_tools import register_system_tools
+
+    register_system_tools()
 
     router.initialize()
 
@@ -103,3 +113,4 @@ if __name__ == "__main__":
             "NEURON:",
             answer or "Reasoning required."
         )
+
