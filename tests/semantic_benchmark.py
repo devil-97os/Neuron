@@ -48,72 +48,73 @@ TESTS = [
     ("Why is my GPU overheating?", "unknown")
 ]
 
+if __name__ == "__main__":
 
-router = SemanticRouter()
+    router = SemanticRouter()
 
-results = []
+    results = []
 
-for query, expected in TESTS:
+    for query, expected in TESTS:
 
-    result = router.classify(query)
+        result = router.classify(query)
 
-    correct = result["intent"] == expected
+        correct = result["intent"] == expected
 
-    results.append({
-        "query": query,
-        "expected": expected,
-        "correct": correct,
-        **result
-    })
+        results.append({
+            "query": query,
+            "expected": expected,
+            "correct": correct,
+            **result
+        })
 
-    status = "PASS" if correct else "FAIL"
+        status = "PASS" if correct else "FAIL"
 
-    print(
-        f"[{status}] {query}\n"
-        f"  Expected: {expected}\n"
-        f"  Received: {result['intent']}\n"
-        f"  Similarity: {result['similarity']}\n"
-        f"  Margin: {result['margin']}\n"
+        print(
+            f"[{status}] {query}\n"
+            f"  Expected: {expected}\n"
+            f"  Received: {result['intent']}\n"
+            f"  Similarity: {result['similarity']}\n"
+            f"  Margin: {result['margin']}\n"
+        )
+
+
+    correct_count = sum(r["correct"] for r in results)
+
+    false_activations = sum(
+        r["expected"] == "unknown"
+        and r["intent"] != "unknown"
+        for r in results
     )
 
+    wrong_routes = sum(
+        r["intent"] != "unknown"
+        and r["intent"] != r["expected"]
+        for r in results
+    )
 
-correct_count = sum(r["correct"] for r in results)
+    summary = {
+        "total_tests": len(results),
+        "correct": correct_count,
+        "accuracy": round(
+            correct_count / len(results) * 100, 2
+        ),
+        "average_latency_ms": round(
+            mean(r["duration_ms"] for r in results), 2
+        ),
+        "false_activations": false_activations,
+        "wrong_routes": wrong_routes
+    }
 
-false_activations = sum(
-    r["expected"] == "unknown"
-    and r["intent"] != "unknown"
-    for r in results
-)
+    print("\n========== BENCHMARK SUMMARY ==========")
+    print(json.dumps(summary, indent=2))
 
-wrong_routes = sum(
-    r["intent"] != "unknown"
-    and r["intent"] != r["expected"]
-    for r in results
-)
+    output = Path("data")
+    output.mkdir(exist_ok=True)
 
-summary = {
-    "total_tests": len(results),
-    "correct": correct_count,
-    "accuracy": round(
-        correct_count / len(results) * 100, 2
-    ),
-    "average_latency_ms": round(
-        mean(r["duration_ms"] for r in results), 2
-    ),
-    "false_activations": false_activations,
-    "wrong_routes": wrong_routes
-}
-
-print("\n========== BENCHMARK SUMMARY ==========")
-print(json.dumps(summary, indent=2))
-
-output = Path("data")
-output.mkdir(exist_ok=True)
-
-(output / "semantic_benchmark.json").write_text(
-    json.dumps({
-        "summary": summary,
-        "results": results
-    }, indent=2),
-    encoding="utf-8"
-)
+    (output / "semantic_benchmark.json").write_text(
+        json.dumps({
+            "summary": summary,
+            "results": results
+        }, indent=2),
+        encoding="utf-8"
+    )

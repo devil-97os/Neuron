@@ -3,6 +3,9 @@ import time
 
 from sentence_transformers import SentenceTransformer
 
+from copy import deepcopy
+from core.evolution import evolution
+
 
 INTENTS = {
     "battery_status": [
@@ -115,7 +118,8 @@ INTENT_THRESHOLDS = {
 
 class SemanticRouter:
 
-    def __init__(self):
+
+    def __init__(self, include_pending=False):
 
         start = time.perf_counter()
 
@@ -127,7 +131,17 @@ class SemanticRouter:
         self.labels = []
         self.examples = []
 
-        for intent, examples in INTENTS.items():
+        intents = deepcopy(INTENTS)
+
+        learned = evolution.examples(
+            include_pending=include_pending
+        )
+
+        for label, examples in learned.items():
+
+            intents.setdefault(label, []).extend(examples)
+
+        for intent, examples in intents.items():
 
             for example in examples:
 
@@ -147,6 +161,10 @@ class SemanticRouter:
             "seconds"
         )
 
+        print("TOTAL INTENT EXAMPLES:", len(self.examples))
+        print("LEARNED INTENTS:", len(learned))
+
+
     def classify(self, query):
 
         start = time.perf_counter()
@@ -158,7 +176,9 @@ class SemanticRouter:
             show_progress_bar=False
         )[0]
 
+
         scores = self.embeddings @ embedding
+
         q = query.lower().strip()
 
         historical = any(phrase in q for phrase in [
@@ -167,23 +187,43 @@ class SemanticRouter:
             "at what time",
             "last time"
         ])
-        
+
         power_related = any(word in q for word in [
             "charger", "charging", "adapter",
-            "power", "plug", "cable"
+            "power", "plug", "cable", "mains"
         ])
-        
+
         disconnect_action = any(word in q for word in [
-            "disconnect", "unplug", "remove",
-            "detach", "take off"
+            "disconnect",
+            "unplug",
+            "remove",
+            "detach",
+            "take off"
         ])
-        
-        if historical and power_related and disconnect_action:
-        
-            for i, label in enumerate(self.labels):
-            
-                if label == "last_charge":
-                    scores[i] = -1.0
+
+        connect_action = any(word in q for word in [
+            "connect",
+            "plug in",
+            "hook up",
+            "attach"
+        ])
+
+        if historical and power_related:
+
+            excluded_intent = None
+
+            if disconnect_action:
+                excluded_intent = "last_charge"
+
+            elif connect_action:
+                excluded_intent = "last_disconnect"
+
+            if excluded_intent:
+
+                for i, label in enumerate(self.labels):
+
+                    if label == excluded_intent:
+                        scores[i] = -1.0
 
         intent_scores = {}
 
