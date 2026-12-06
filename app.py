@@ -5,6 +5,7 @@ from flask_ask_sdk.skill_adapter import SkillAdapter
 from waitress import serve
 from interfaces.alexa import sb
 from core.awareness import awareness
+from core.router import router
 
 load_dotenv()
 
@@ -38,6 +39,7 @@ if __name__ == "__main__":
     print("NEURON CORE ONLINE")
     print(f"Listening on port {PORT}")
 
+    router.initialize()
     awareness.start()
 
     try:

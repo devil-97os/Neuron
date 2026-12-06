@@ -7,6 +7,7 @@ from core.brain import OLLAMA_URL, MODEL
 from core.tools import registry
 from actions.system_tools import register_system_tools
 from core.reflex import reflex
+from core.router import router
 from core.recall import recall_experience
 
 
@@ -85,17 +86,10 @@ def call_model(messages, tools=None, timeout=3):
 def reason(query, history=None):
 
     start = time.perf_counter()
-    recalled = recall_experience(query)
+    routed_answer = router.route(query)
 
-    if recalled is not None:
-        print("LONG TERM MEMORY ACTIVATED:", query, flush=True)
-        return recalled
-
-    direct_answer = reflex(query)
-
-    if direct_answer is not None:
-        print("REFLEX ACTIVATED: ", query, flush=True)
-        return direct_answer
+    if routed_answer is not None:
+        return routed_answer
 
     messages = [
         {
@@ -219,4 +213,5 @@ if __name__ == "__main__":
             ])
 
         history = history[-8:]
+
 
