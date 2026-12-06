@@ -1,4 +1,4 @@
-
+﻿
 import json
 import time
 import requests
@@ -44,7 +44,7 @@ def get_tool_definitions():
     ]
 
 
-def call_model(messages, tools=None, timeout=4):
+def call_model(messages, tools=None, timeout=60):
 
     payload = {
         "model": MODEL,
@@ -52,8 +52,8 @@ def call_model(messages, tools=None, timeout=4):
         "stream": False,
         "keep_alive": "30m",
         "options": {
-            "num_ctx": 4096,
-            "num_predict": 100,
+            "num_ctx": 2048,
+            "num_predict": 80 if tools else 48,
             "temperature": 0.2
         }
     }
@@ -142,7 +142,7 @@ def reason(query, history=None):
                 )
             })
 
-        remaining = 6 - (time.perf_counter() - start)
+        remaining = 120 - (time.perf_counter() - start)
 
         if remaining <= 0.5:
             return "My cognitive engine is taking too long."
@@ -196,3 +196,4 @@ if __name__ == "__main__":
             ])
 
         history = history[-8:]
+
